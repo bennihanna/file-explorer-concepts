@@ -18,7 +18,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue"
 .tb{height:26px;padding:0 8px;border:1px solid var(--sep);border-radius:6px;background:transparent;color:var(--text);font-size:10.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
 .tb:hover{background:var(--hover)}
 .tb.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
-iframe{position:fixed;top:48px;left:0;width:100vw;height:calc(100vh - 48px);border:0;background:var(--bg);display:block}
+.viewport{position:fixed;top:48px;left:0;right:0;bottom:0;overflow:auto;background:var(--bg)}
+.sizer{position:relative;margin:0 auto}
+iframe{position:absolute;top:0;left:0;width:1200px;height:760px;border:0;background:var(--bg);display:block;transform-origin:0 0}
 .overlay{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .overlay.open{display:flex}
 .panel{width:min(940px,94vw);height:min(640px,88vh);border-radius:14px;background:var(--bg);border:1px solid var(--sep);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
@@ -46,7 +48,7 @@ iframe{position:fixed;top:48px;left:0;width:100vw;height:calc(100vh - 48px);bord
   <div class="chips" id="chips"></div>
   <div class="right"><button class="tb" id="allBtn">☰ All</button><button class="tb primary" id="newtab">Open ↗</button></div>
 </div>
-<iframe id="frame" title="Concept preview"></iframe>
+<div class="viewport"><div class="sizer"><iframe id="frame" title="Concept preview"></iframe></div></div>
 <div class="overlay" id="overlay">
   <div class="panel">
     <div class="phead"><h2>All concepts</h2><div class="spacer"></div><label class="search">🔍 <input id="q" placeholder="Search concepts" autocomplete="off"></label><button class="close" id="close">✕</button></div>
@@ -106,7 +108,13 @@ function renderCards(){
   document.getElementById('cards').innerHTML=rs.map(c=>`<div class="card" data-n="${c.n}"><div class="big">${c.ic}</div><h3>${c.n}</h3><p>${c.desc}</p><span class="tag">#${c.tag}</span></div>`).join('')||'<p style="color:var(--muted);font-size:11px">No matches.</p>';
   document.querySelectorAll('.card').forEach(d=>d.onclick=()=>{open(C.find(x=>x.n===d.dataset.n));close()});
 }
+function fit(){
+  const s=Math.min(1,window.innerWidth/1200),sizer=document.querySelector('.sizer');
+  sizer.style.width=(1200*s)+'px';sizer.style.height=(760*s)+'px';
+  frame.style.transform='scale('+s+')';
+}
 function open(c){sel=c.n;frame.srcdoc=DOCS[c.file];renderChips();document.title=c.n+' — Concepts'}
+window.addEventListener('resize',fit);fit();
 function close(){overlay.classList.remove('open')}
 document.getElementById('allBtn').onclick=()=>{renderCards();overlay.classList.add('open');document.getElementById('q').focus()};
 document.getElementById('close').onclick=close;
